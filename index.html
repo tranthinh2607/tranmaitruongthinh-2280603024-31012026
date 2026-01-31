@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Hutech</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 20px;
+            background-color: #cee1f5;
+        }
+        
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header-section {
+            background: rgb(237, 135, 135);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .table-container {
+            background: rgb(206, 88, 88);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        
+        .product-table thead th {
+            background-color: #343a40;
+            color: rgb(238, 205, 205);
+            padding: 12px;
+            text-align: left;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+        
+        .product-table thead th:nth-child(1) {
+            width: 25%;
+        }
+        
+        .product-table thead th:nth-child(2) {
+            width: 20%;
+        }
+        
+        .product-table thead th:nth-child(3) {
+            width: 15%;
+        }
+        
+        .product-table thead th:nth-child(4) {
+            width: 20%;
+        }
+        
+        .product-table thead th:hover {
+            background-color: #495057;
+        }
+        
+        .product-table thead th.sortable::after {
+            content: ' ↕';
+            opacity: 0.5;
+        }
+        
+        .product-table thead th.sort-asc::after {
+            content: ' ↑';
+            opacity: 1;
+        }
+        
+        .product-table thead th.sort-desc::after {
+            content: ' ↓';
+            opacity: 1;
+        }
+        
+        .product-table tbody tr {
+            background-color: #9b7575;
+        }
+        
+        .product-table tbody tr:hover {
+            background-color: #54697d;
+        }
+        
+        .product-table td {
+            padding: 12px;
+            vertical-align: middle;
+            position: relative;
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 4px;
+            display: block;
+        }
+        
+        .image-cell {
+            width: 20%;
+            position: relative;
+        }
+        
+        .description-row {
+            display: none;
+        }
+        
+        .product-row:hover + .description-row,
+        .description-row:hover {
+            display: table-row;
+        }
+        
+        .description-row td {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-top: 2px solid #dee2e6;
+        }
+        
+        .description-content {
+            font-style: italic;
+            color: #6c757d;
+        }
+        
+        
+        .search-box {
+            margin-bottom: 20px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .page-size-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .pagination-info {
+            color: #6c757d;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .error {
+            color: #dc3545;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header-section">
+            <h1 class="mb-4">Dashboard</h1>
+            
+            <div class="search-box">
+                <label for="searchInput" class="form-label">Tìm kiếm theo tên sản phẩm:</label>
+                <input 
+                    type="text" 
+                    class="form-control" 
+                    id="searchInput" 
+                    placeholder="Nhập tên sản phẩm..."
+                >
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <div id="loading" class="loading">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Đang tải...</span>
+                </div>
+                <p class="mt-2">Đang tải dữ liệu...</p>
+            </div>
+            
+            <div id="error" class="error" style="display: none;"></div>
+            
+            <div id="tableWrapper" style="display: none;">
+                <table class="product-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="title">Tên sản phẩm</th>
+                            <th>Hình ảnh</th>
+                            <th class="sortable" data-sort="price">Giá</th>
+                            <th>Danh mục</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+                
+                <div class="pagination-controls">
+                    <div class="page-size-selector">
+                        <label for="pageSize" class="form-label mb-0">Hiển thị:</label>
+                        <select class="form-select form-select-sm" id="pageSize" style="width: auto;">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                        </select>
+                        <span class="pagination-info" id="paginationInfo"></span>
+                    </div>
+                    
+                    <nav>
+                        <ul class="pagination mb-0" id="pagination">
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
